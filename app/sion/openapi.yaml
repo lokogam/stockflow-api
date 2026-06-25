@@ -1,0 +1,317 @@
+openapi: 3.1.0
+info:
+  title: Stockflow API Auth Swagger
+  version: 1.0.0
+  description: >-
+    Documentación externa de las rutas de autenticación creadas por Laravel Breeze
+    en modo API para uso con clientes JavaScript como Next.js.
+servers:
+  - url: http://localhost:8000
+    description: API local
+tags:
+  - name: Auth
+    description: Rutas de autenticación y verificación de correo
+components:
+  securitySchemes:
+    sanctumCookie:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum token
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Juan Perez
+        email:
+          type: string
+          format: email
+          example: juan@example.com
+        email_verified_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+    RegisterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Juan Perez
+        email:
+          type: string
+          format: email
+          example: juan@example.com
+        password:
+          type: string
+          format: password
+          example: Secret12345!
+        password_confirmation:
+          type: string
+          format: password
+          example: Secret12345!
+      required:
+        - name
+        - email
+        - password
+        - password_confirmation
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: juan@example.com
+        password:
+          type: string
+          format: password
+          example: Secret12345!
+        remember:
+          type: boolean
+          example: true
+      required:
+        - email
+        - password
+    ForgotPasswordRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: juan@example.com
+      required:
+        - email
+    ResetPasswordRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          example: 0123456789abcdef
+        email:
+          type: string
+          format: email
+          example: juan@example.com
+        password:
+          type: string
+          format: password
+          example: Secret12345!
+        password_confirmation:
+          type: string
+          format: password
+          example: Secret12345!
+      required:
+        - token
+        - email
+        - password
+        - password_confirmation
+    StatusResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: password-reset-link-sent
+      required:
+        - status
+    ValidationError:
+      type: object
+      properties:
+        message:
+          type: string
+          example: The given data was invalid.
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+        - message
+        - errors
+paths:
+  /register:
+    post:
+      tags:
+        - Auth
+      summary: Crear cuenta y autenticar sesión
+      description: Registra un usuario nuevo, dispara el evento Registered y deja la sesión iniciada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '204':
+          description: Usuario registrado correctamente, sin contenido en la respuesta.
+        '422':
+          description: Error de validación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /login:
+    post:
+      tags:
+        - Auth
+      summary: Iniciar sesión
+      description: Autentica credenciales válidas y regenera la sesión.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '204':
+          description: Sesión iniciada correctamente, sin contenido en la respuesta.
+        '422':
+          description: Credenciales inválidas o límite de intentos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /forgot-password:
+    post:
+      tags:
+        - Auth
+      summary: Solicitar enlace de reseteo de contraseña
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '200':
+          description: Enlace de reseteo enviado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+        '422':
+          description: Error de validación o correo no encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /reset-password:
+    post:
+      tags:
+        - Auth
+      summary: Restablecer contraseña
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: Contraseña actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+        '422':
+          description: Error de validación o token inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /verify-email/{id}/{hash}:
+    get:
+      tags:
+        - Auth
+      summary: Verificar email del usuario
+      security:
+        - sanctumCookie: []
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: hash
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirección al frontend con verified=1.
+  /email/verification-notification:
+    post:
+      tags:
+        - Auth
+      summary: Reenviar notificación de verificación
+      security:
+        - sanctumCookie: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Notificación enviada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+        '302':
+          description: Redirección a dashboard si ya está verificado.
+  /logout:
+    post:
+      tags:
+        - Auth
+      summary: Cerrar sesión
+      security:
+        - sanctumCookie: []
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Sesión cerrada correctamente, sin contenido en la respuesta.
+  /api/user:
+    get:
+      tags:
+        - Auth
+      summary: Obtener usuario autenticado
+      security:
+        - sanctumCookie: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Usuario autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: No autenticado.
