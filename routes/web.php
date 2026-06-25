@@ -14,7 +14,7 @@ Route::get('/docs/openapi.yaml', function () {
 
 Route::get('/docs', function () {
     return view('docs.index', [
-        'openapiUrl' => route('docs.openapi'),
+        'openapiUrl' => route('docs.openapi', [], false),
     ]);
 })->name('docs.index');
 

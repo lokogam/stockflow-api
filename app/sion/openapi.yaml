@@ -6,6 +6,8 @@ info:
     Documentación externa de las rutas de autenticación creadas por Laravel Breeze
     en modo API para uso con clientes JavaScript como Next.js.
 servers:
+  - url: https://stockflow-api-production-b61f.up.railway.app
+    description: API de producción (Railway)
   - url: http://localhost:8000
     description: API local
 tags:
