@@ -137,11 +137,46 @@
     <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
     <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
     <script>
-        window.onload = function () {
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+
+            if (parts.length === 2) {
+                return parts.pop().split(';').shift();
+            }
+
+            return null;
+        }
+
+        window.onload = async function () {
+            try {
+                await fetch('/sanctum/csrf-cookie', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+            } catch (error) {
+                console.warn('No fue posible inicializar CSRF cookie para Swagger.', error);
+            }
+
             window.ui = SwaggerUIBundle({
                 url: @json($openapiUrl),
                 dom_id: '#swagger-ui',
                 deepLinking: true,
+                requestInterceptor: function (req) {
+                    req.credentials = 'include';
+
+                    const xsrfToken = getCookie('XSRF-TOKEN');
+
+                    if (xsrfToken) {
+                        req.headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrfToken);
+                        req.headers['X-Requested-With'] = 'XMLHttpRequest';
+                    }
+
+                    return req;
+                },
                 presets: [
                     SwaggerUIBundle.presets.apis,
                     SwaggerUIStandalonePreset,

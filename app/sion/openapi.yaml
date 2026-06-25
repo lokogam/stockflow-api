@@ -1,18 +1,20 @@
 openapi: 3.1.0
 info:
-  title: Stockflow API Auth Swagger
+  title: Stockflow API Swagger
   version: 1.0.0
   description: >-
-    Documentación externa de las rutas de autenticación creadas por Laravel Breeze
-    en modo API para uso con clientes JavaScript como Next.js.
+    Documentación externa de autenticación y CRUD de catálogo (marcas y productos)
+    implementado en Laravel.
 servers:
-  - url: https://stockflow-api-production-b61f.up.railway.app
-    description: API de producción (Railway)
-  - url: http://localhost:8000
-    description: API local
+  - url: __APP_URL__
+    description: API actual
 tags:
   - name: Auth
     description: Rutas de autenticación y verificación de correo
+  - name: Brands
+    description: CRUD de marcas
+  - name: Products
+    description: CRUD de productos
 components:
   securitySchemes:
     sanctumCookie:
@@ -147,6 +149,119 @@ components:
       required:
         - message
         - errors
+    Brand:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Samsung
+        reference:
+          type: string
+          example: SAM-001
+        products_count:
+          type: integer
+          nullable: true
+          example: 2
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - reference
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        name:
+          type: string
+          example: Galaxy Buds 2
+        unit_of_measure:
+          type: string
+          enum: [Unidad, Display, Caja]
+        observations:
+          type: string
+          example: Audifonos inalambricos con cancelacion de ruido.
+        inventory_quantity:
+          type: integer
+          example: 35
+        brand_id:
+          type: integer
+          example: 1
+        brand:
+          $ref: '#/components/schemas/Brand'
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - unit_of_measure
+        - observations
+        - inventory_quantity
+        - brand_id
+    BrandRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+          example: Sony
+        reference:
+          type: string
+          maxLength: 60
+          example: SON-001
+      required:
+        - name
+        - reference
+    ProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 180
+          example: iPhone 15
+        unit_of_measure:
+          type: string
+          enum: [Unidad, Display, Caja]
+          example: Unidad
+        observations:
+          type: string
+          example: Equipo premium.
+        brand_id:
+          type: integer
+          example: 1
+        inventory_quantity:
+          type: integer
+          minimum: 0
+          example: 10
+      required:
+        - name
+        - unit_of_measure
+        - observations
+        - brand_id
+        - inventory_quantity
 paths:
   /register:
     post:
@@ -317,3 +432,213 @@ paths:
                 $ref: '#/components/schemas/User'
         '401':
           description: No autenticado.
+  /api/brands:
+    get:
+      tags:
+        - Brands
+      summary: Listar marcas
+      parameters:
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 15
+      responses:
+        '200':
+          description: Listado paginado de marcas.
+    post:
+      tags:
+        - Brands
+      summary: Crear marca
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrandRequest'
+      responses:
+        '201':
+          description: Marca creada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brand'
+        '422':
+          description: Error de validación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /api/brands/{id}:
+    get:
+      tags:
+        - Brands
+      summary: Ver marca
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Marca encontrada.
+    put:
+      tags:
+        - Brands
+      summary: Actualizar marca
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrandRequest'
+      responses:
+        '200':
+          description: Marca actualizada.
+        '422':
+          description: Error de validación.
+    delete:
+      tags:
+        - Brands
+      summary: Eliminar marca
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Marca eliminada.
+        '422':
+          description: Marca con productos asociados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /api/brands/{id}/restore:
+    post:
+      tags:
+        - Brands
+      summary: Restaurar marca
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Marca restaurada.
+        '404':
+          description: Marca no encontrada.
+  /api/products:
+    get:
+      tags:
+        - Products
+      summary: Listar productos
+      parameters:
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 15
+      responses:
+        '200':
+          description: Listado paginado de productos.
+    post:
+      tags:
+        - Products
+      summary: Crear producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '201':
+          description: Producto creado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '422':
+          description: Error de validación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /api/products/{id}:
+    get:
+      tags:
+        - Products
+      summary: Ver producto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Producto encontrado.
+    put:
+      tags:
+        - Products
+      summary: Actualizar producto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '200':
+          description: Producto actualizado.
+        '422':
+          description: Error de validación.
+    delete:
+      tags:
+        - Products
+      summary: Eliminar producto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Producto eliminado.
+  /api/products/{id}/restore:
+    post:
+      tags:
+        - Products
+      summary: Restaurar producto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Producto restaurado.
+        '404':
+          description: Producto no encontrado.

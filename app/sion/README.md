@@ -1,33 +1,26 @@
-# Swagger / API Docs
+# Documentacion Tecnica Stockflow API
 
-Documentación externa de las rutas de autenticación creadas por Laravel Breeze en este proyecto.
+Esta carpeta concentra la documentacion externa del backend Laravel.
 
-## Acceso
+## Archivos de documentacion
 
-Archivo principal: [openapi.yaml](app/sion/openapi.yaml)
-
-## Alcance
-
-Esta carpeta contiene únicamente documentación externa, sin anotaciones dentro del código.
-
-## Endpoints documentados
-
-- `POST /register`
-- `POST /login`
-- `POST /forgot-password`
-- `POST /reset-password`
-- `GET /verify-email/{id}/{hash}`
-- `POST /email/verification-notification`
-- `POST /logout`
-- `GET /api/user`
+- `openapi.yaml`: especificacion OpenAPI/Swagger.
+- `IMPLEMENTACION.md`: resumen funcional de modelos, migraciones, servicios, requests, resources y controladores.
+- `API-CRUD.md`: detalle de endpoints CRUD de marcas y productos.
+- `PRUEBAS.md`: pruebas implementadas y escenarios cubiertos.
 
 ## Base URL
 
-- API local: `http://localhost:8000`
-- Frontend local: `http://localhost:3000`
+- Local: `http://localhost:8000`
+- Produccion: `https://stockflow-api-production-b61f.up.railway.app`
 
-## Notas de autenticación
+## Swagger UI
 
-- Los endpoints de sesión usan cookies de Laravel/Sanctum.
-- Las rutas protegidas requieren sesión válida y, si aplica, encabezado `X-XSRF-TOKEN`.
-- La verificación de correo redirige al frontend configurado en `FRONTEND_URL`.
+- Vista web: `/docs`
+- YAML crudo: `/docs/openapi.yaml`
+
+## Notas importantes
+
+- No se usa documentacion embebida en codigo (anotaciones PHP).
+- Las reglas de negocio clave estan en la capa de servicios.
+- La eliminacion de marcas con productos asociados esta bloqueada por logica de dominio.
